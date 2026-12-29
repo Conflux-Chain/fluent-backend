@@ -41,7 +41,7 @@ type UserOperation struct {
 	Nonce                string `json:"nonce" binding:"required,hexadecimal"`
 	Factory              string `json:"factory" binding:"omitempty,hex,len=42"`
 	FactoryData          string `json:"factoryData" binding:"omitempty,hex,min=2"`
-	CallData             string `json:"callData" binding:"required,hex,min=2"`
+	CallData             string `json:"callData" binding:"required,max=8194,hex,min=2"` // 0x-prefixed hex, at most 4096 bytes after decoding.
 	VerificationGasLimit string `json:"verificationGasLimit" binding:"required,hexadecimal,max=32"`
 	CallGasLimit         string `json:"callGasLimit" binding:"required,hexadecimal,max=32"`
 	PreVerificationGas   string `json:"preVerificationGas" binding:"required,hexadecimal,max=32"`
