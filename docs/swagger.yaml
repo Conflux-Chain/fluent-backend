@@ -7,8 +7,9 @@ definitions:
           (e.g. user not found) or internal server error.
         type: integer
       data:
-        description: Data is the return value if success. Otherwise, it is concret
-          failure reason in string type.
+        description: |-
+          Data is the return value if success. Otherwise, it is concret failure reason in string type.
+          Callers must ensure that Data can be encoded as JSON when sending a JSON response.
       message:
         description: Message error message associated with `Code`.
         type: string
@@ -92,6 +93,8 @@ definitions:
   api.UserOperation:
     properties:
       callData:
+        description: 0x-prefixed hex, at most 4096 bytes after decoding.
+        maxLength: 8194
         minLength: 2
         type: string
       callGasLimit:

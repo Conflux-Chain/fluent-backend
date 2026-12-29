@@ -563,7 +563,7 @@ const docTemplate = `{
                     "type": "integer"
                 },
                 "data": {
-                    "description": "Data is the return value if success. Otherwise, it is concret failure reason in string type."
+                    "description": "Data is the return value if success. Otherwise, it is concret failure reason in string type.\nCallers must ensure that Data can be encoded as JSON when sending a JSON response."
                 },
                 "message": {
                     "description": "Message error message associated with ` + "`" + `Code` + "`" + `.",
@@ -685,7 +685,9 @@ const docTemplate = `{
             ],
             "properties": {
                 "callData": {
+                    "description": "0x-prefixed hex, at most 4096 bytes after decoding.",
                     "type": "string",
+                    "maxLength": 8194,
                     "minLength": 2
                 },
                 "callGasLimit": {

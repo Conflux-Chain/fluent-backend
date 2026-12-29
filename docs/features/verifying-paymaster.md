@@ -29,6 +29,8 @@ Before signing, the backend checks:
 
 ### Execution Policies
 
+`POST /api/aa/paymaster/sign` limits `callData` to 4096 bytes (8194 characters including the `0x` prefix) during request binding. The limit covers the function selector and all ABI-encoded arguments, including the entire batch for `executeBatch`. It keeps the hex-encoded field small enough to leave room for the rest of the finalized UserOperation JSON in the database's `TEXT` column.
+
 Execution validation first checks whether the target is in `ContractWhitelist`. Whitelisted targets are accepted directly. Otherwise, the backend selects the DeFi policy registered for that target address and validates its calldata and token rules. Targets without a registered policy are rejected.
 
 Rejected executions retain the contract-not-whitelisted error code. For unknown targets, the error data contains the target address; for DeFi validation failures, it contains the specific validation reason. Both `execute` and `executeBatch` propagate these errors, and a batch is rejected when any execution fails validation.
