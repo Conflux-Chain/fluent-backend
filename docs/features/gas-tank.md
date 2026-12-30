@@ -17,7 +17,7 @@ Gas Tank uses the `REFUND` mechanism only. The user must deposit ERC20 tokens in
 3. The backend validates that the token is allowed and that the sender has a non-zero available Gas Tank balance.
 4. The client places the returned paymaster data into the UserOperation and estimates gas.
 5. The client submits the estimated UserOperation to `POST /api/aa/gastank/sign`. The endpoint accepts up to 4096 bytes of decoded `callData` (8194 characters including the `0x` prefix). This limit applies to the entire field, including the function selector and all calls in a batch.
-6. The backend validates the UserOperation and paymaster data, calculates the maximum token cost from the price oracle, and verifies that the available balance covers that cost.
+6. The backend validates the UserOperation and paymaster data, calculates the maximum token cost from the price oracle, and verifies that the available balance covers that cost. Before signing it also checks the configured gas and gas price limits.
 7. The backend updates `maxTokenCost` and returns signed paymaster data. The client replaces the UserOperation's paymaster data with the signed value before submission.
 8. The EntryPoint executes the UserOperation and the deployed paymaster contract settles the ERC20 charge in `postOp`, returning any unused amount according to the contract's settlement logic.
 

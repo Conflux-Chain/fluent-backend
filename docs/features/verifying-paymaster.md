@@ -24,8 +24,13 @@ Before signing, the backend checks:
 - maximum gas cost and configured finalized-UserOperation limits;
 - `execute` or `executeBatch` calldata and every execution against the configured execution policies;
 - the delegation in paymaster data against the paymaster's smart-account whitelist;
+- the configured UserOperation gas and gas price limits;
 - paymaster pause state; and
 - paymaster deposit balance.
+
+### Signing gas checks
+
+Before signing, Verifying Paymaster and Gas Tank check the configured upper bounds for UserOperation gas and gas price fields. Set a configuration value below `0` to disable that check. Configure the limits separately under `Service.VerifyingPaymaster` and `Service.GasTank` in [the environment settings](../../.env.example).
 
 ### Execution Policies
 
