@@ -40,6 +40,14 @@ type PaymasterConfig struct {
 	Address          common.Address
 	SignatureTimeout time.Duration `default:"5m"`
 
+	MaxPreVerificationGas            int64 `default:"120000"`
+	MaxVerificationGasLimit          int64 `default:"150000"`
+	MaxCallGasLimit                  int64 `default:"300000"`
+	MaxPaymasterVerificationGasLimit int64 `default:"60000"`
+	MaxPaymasterPostOpGasLimit       int64 `default:"10000"`
+	MaxFeePerGas                     int64 `default:"40000000000"` // 40 GDrip
+	MaxPriorityFeePerGas             int64 `default:"5000000000"`  // 5 GDrip
+
 	Monitor struct {
 		Interval      time.Duration `default:"1m"`
 		MinBalanceEth uint32        `default:"1"`
@@ -155,10 +163,45 @@ func (paymaster *Paymaster[T]) validatePaymasterAndData(userOp *contract.PackedU
 	return userOp.PaymasterAndData[52 : size-77], nil
 }
 
+func validateGasLimit(name string, value *big.Int, limit int64) error {
+	if limit <= 0 || value == nil || big.NewInt(limit).Cmp(value) >= 0 {
+		return nil
+	}
+
+	return api.ErrValidationStrf("Invalid %s, maximum %d, got %v", name, limit, value)
+}
+
+// validateGas bounds the five gas limits and two gas prices when configured.
+func (paymaster *Paymaster[T]) validateGas(userOp *contract.PackedUserOperation) error {
+	if err := validateGasLimit("preVerificationGas", userOp.PreVerificationGas, paymaster.config.MaxPreVerificationGas); err != nil {
+		return err
+	}
+	if err := validateGasLimit("verificationGasLimit", userOp.VerificationGasLimit(), paymaster.config.MaxVerificationGasLimit); err != nil {
+		return err
+	}
+	if err := validateGasLimit("callGasLimit", userOp.CallGasLimit(), paymaster.config.MaxCallGasLimit); err != nil {
+		return err
+	}
+	if err := validateGasLimit("paymasterVerificationGasLimit", userOp.PaymasterVerificationGasLimit(), paymaster.config.MaxPaymasterVerificationGasLimit); err != nil {
+		return err
+	}
+	if err := validateGasLimit("paymasterPostOpGasLimit", userOp.PaymasterPostOpGasLimit(), paymaster.config.MaxPaymasterPostOpGasLimit); err != nil {
+		return err
+	}
+	if err := validateGasLimit("maxFeePerGas", userOp.MaxFeePerGas(), paymaster.config.MaxFeePerGas); err != nil {
+		return err
+	}
+	return validateGasLimit("maxPriorityFeePerGas", userOp.MaxPriorityFeePerGas(), paymaster.config.MaxPriorityFeePerGas)
+}
+
 // sign updates the paymasterAndData field of the given user operation with the specified custom data if provided,
 // and signs it using the paymaster's signer. It returns the updated paymasterAndData.
 // Before signing, it will check if the paymaster contract is paused and if the deposit balance is sufficient.
 func (paymaster *Paymaster[T]) sign(userOp contract.PackedUserOperation, customData ...interface{ Bytes() []byte }) ([]byte, error) {
+	if err := paymaster.validateGas(&userOp); err != nil {
+		return nil, err
+	}
+
 	// check if paymaster contract paused
 	paused, err := paymaster.caller.Paused(nil)
 	if err != nil {
